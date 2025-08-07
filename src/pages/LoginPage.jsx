@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import Logo from "../assets/logo.svg";
 import Field from "../components/common/Field";
 import { Link, useNavigate } from "react-router";
+import useAuth from "../hooks/useAuth";
 
 export default function LoginPage() {
   const {
@@ -11,13 +12,12 @@ export default function LoginPage() {
     setError,
   } = useForm();
   const navigate = useNavigate();
+  const { setAuth } = useAuth();
 
   const submitForm = (formData) => {
-    console.log(formData);
-
-    if (formData.email) {
-      navigate("/");
-    }
+    const user = { ...formData };
+    setAuth({ user });
+    navigate("/");
   };
   return (
     <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
