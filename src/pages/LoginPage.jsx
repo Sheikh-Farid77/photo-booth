@@ -1,8 +1,9 @@
 import { useForm } from "react-hook-form";
 import Logo from "../assets/logo.svg";
 import Field from "../components/common/Field";
-import { Link, useNavigate } from "react-router";
+import { data, Link, useNavigate } from "react-router";
 import useAuth from "../hooks/useAuth";
+import axios from "axios";
 
 export default function LoginPage() {
   const {
@@ -14,10 +15,28 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { setAuth } = useAuth();
 
-  const submitForm = (formData) => {
-    const user = { ...formData };
-    setAuth({ user });
-    navigate("/");
+  const submitForm = async (formData) => {
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/api/auth/login`,
+        formData
+      );
+      console.log(response);
+      if (response.status === 200) {
+        const { user } = response.data;
+        const authToken = data.accessToken;
+        const refreshToken = data.refreshToken;
+
+        setAuth({ user, authToken, refreshToken });
+        navigate("/");
+      }
+    } catch (e) {
+      console.log(e);
+      setError("root.random", {
+        type: "random",
+        message: `user with email ${formData.email} is not found`,
+      });
+    }
   };
   return (
     <div className="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -61,7 +80,9 @@ export default function LoginPage() {
                     type="password"
                     autoComplete="true"
                     name="password"
-                    className="form-input"
+                    className={`form-input ${
+                      errors.password ? "border-red-500" : "border-gray-200"
+                    }`}
                     placeholder="Password"
                     aria-label="Password"
                   />
@@ -74,6 +95,10 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            <p className="text-red-500 my-2 text-sm">
+              {errors?.root?.random?.message}
+            </p>
 
             <div className="mb-4">
               <button type="submit" className="login-button">
