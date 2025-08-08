@@ -6,6 +6,7 @@ import RegisterPage from "./pages/RegisterPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import NotificationPage from "./pages/NotificationPage";
 import PrivateRoute from "./routes/PrivateRoute";
+import CreatePost from "./pages/CreatePost";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <Routes>
         <Route element={<PrivateRoute />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/newPost" element={<CreatePost />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/notification" element={<NotificationPage />} />
         </Route>

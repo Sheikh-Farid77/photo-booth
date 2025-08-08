@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import Logo from "../assets/logo.svg";
 import Field from "../components/common/Field";
-import { data, Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import useAuth from "../hooks/useAuth";
 import axios from "axios";
 
@@ -21,11 +21,12 @@ export default function LoginPage() {
         `${import.meta.env.VITE_BASE_URL}/api/auth/login`,
         formData
       );
-      console.log(response);
+      
       if (response.status === 200) {
         const { user } = response.data;
-        const authToken = data.accessToken;
-        const refreshToken = data.refreshToken;
+        const authToken = response?.data?.accessToken;
+        const refreshToken = response?.data?.refreshToken;
+      
 
         setAuth({ user, authToken, refreshToken });
         navigate("/");
