@@ -90,7 +90,7 @@ export default function LoginPage() {
                 </Field>
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 text-xs"
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 text-xs cursor-pointer"
                 >
                   Show
                 </button>
@@ -102,7 +102,7 @@ export default function LoginPage() {
             </p>
 
             <div className="mb-4">
-              <button type="submit" className="login-button">
+              <button type="submit" className="login-button cursor-pointer">
                 Log in
               </button>
             </div>
@@ -120,7 +120,7 @@ export default function LoginPage() {
         <div className="bg-white p-6 border border-gray-300 text-center ">
           <p className="text-sm">
             Don't have an account?{" "}
-            <Link to="/register" className="text-blue-500 font-semibold">
+            <Link to="/register" className="text-blue-500 font-semibold cursor-pointer">
               Sign up
             </Link>
           </p>

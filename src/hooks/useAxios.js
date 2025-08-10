@@ -20,34 +20,35 @@ export default function useAxios() {
 
     //add a response interceptor
 
-    const responseIntercept = api.interceptors.response.use((response) => {
-      response,
-        async (error) => {
-          const originalRequest = error.config;
-          if (error.response.status === 200 && !originalRequest._retry) {
-            originalRequest._retry = true;
+    const responseIntercept = api.interceptors.response.use(
+      (response) => response, // ✅ just return the response
+      async (error) => {
+        const originalRequest = error.config;
 
-            try {
-              const refreshToken = auth?.refreshToken;
-              const response = await axios.post(
-                `${import.meta.env.VITE_BASE_URL}/api/auth/refresh-token`,
-                { refreshToken }
-              );
-              const { token } = response.data;
-              console.log(`new token ${token}`);
-              setAuth({ ...auth, authToken: token });
+        if (error.response?.status === 401 && !originalRequest._retry) {
+          // 401 makes sense here, not 200
+          originalRequest._retry = true;
 
-              originalRequest.headers.Authorization = `Bearer ${token}`;
+          try {
+            const refreshToken = auth?.refreshToken;
+            const res = await axios.post(
+              `${import.meta.env.VITE_BASE_URL}/api/auth/refresh-token`,
+              { refreshToken }
+            );
+            const { token } = res.data;
 
-              return axios(originalRequest);
-            } catch (error) {
-              throw error;
-            }
-          } else {
-            return Promise.reject(error);
+            setAuth({ ...auth, authToken: token });
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+
+            return api(originalRequest); // use same axios instance if possible
+          } catch (err) {
+            return Promise.reject(err);
           }
-        };
-    });
+        }
+
+        return Promise.reject(error);
+      }
+    );
 
     return () => {
       api.interceptors.request.eject(requestIntercept);
